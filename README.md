@@ -1,36 +1,99 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Learn MCP Server
 
-## Getting Started
+Vercel 上で動作するサンプル **Model Context Protocol (MCP)** サーバーです。  
+GitHub Copilot や Antigravity CLI などの AI クライアントから接続して、AI 活用の検証を行えます。
 
-First, run the development server:
+## 技術スタック
+
+- **Next.js 16** (App Router)
+- **mcp-handler** (Vercel 公式 MCP アダプター)
+- **@modelcontextprotocol/sdk**
+- **Vercel** (ホスティング)
+
+## 利用可能なツール
+
+| ツール名 | 説明 |
+|---------|------|
+| `roll_dice` | 指定した面数のサイコロを振る |
+| `get_current_time` | タイムゾーン指定で現在時刻を取得 |
+| `transform_text` | テキスト変換（大文字/小文字/Base64など）|
+| `calculate` | 基本的な数学計算 |
+| `server_info` | サーバー情報・ツール一覧の表示 |
+
+## エンドポイント
+
+| Transport | URL |
+|-----------|-----|
+| Streamable HTTP (推奨) | `https://your-app.vercel.app/api/mcp` |
+| SSE | `https://your-app.vercel.app/api/sse` |
+
+## ローカル開発
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+サーバーが起動したら以下で確認:
+- UI: http://localhost:3000
+- MCP エンドポイント: http://localhost:3000/api/mcp
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Vercel へのデプロイ
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+# Vercel CLI をインストール
+npm i -g vercel
 
-## Learn More
+# デプロイ
+vercel
+```
 
-To learn more about Next.js, take a look at the following resources:
+## MCP クライアントからの接続
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### GitHub Copilot (VS Code)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`.vscode/mcp.json` を作成（このリポジトリにはすでに含まれています）:
 
-## Deploy on Vercel
+```json
+{
+  "servers": {
+    "learn-mcp": {
+      "url": "http://localhost:3000/api/mcp"
+    }
+  }
+}
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Claude Desktop
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`~/Library/Application Support/Claude/claude_desktop_config.json` を編集:
+
+```json
+{
+  "mcpServers": {
+    "learn-mcp": {
+      "url": "https://your-app.vercel.app/api/mcp"
+    }
+  }
+}
+```
+
+### Cursor
+
+`.cursor/mcp.json` を作成:
+
+```json
+{
+  "mcpServers": {
+    "learn-mcp": {
+      "url": "https://your-app.vercel.app/api/mcp"
+    }
+  }
+}
+```
+
+## MCP Inspector でのデバッグ
+
+```bash
+npx @modelcontextprotocol/inspector http://localhost:3000/api/mcp
+```
